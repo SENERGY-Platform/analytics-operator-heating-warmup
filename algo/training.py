@@ -89,7 +89,8 @@ def _device_series(frame: pd.DataFrame, column: str) -> typing.List[typing.Tuple
     for part in parts:
         values = pd.to_numeric(part[column], errors="coerce")
         values = values.where(values > -273.15)
-        times = pd.DatetimeIndex(pd.to_datetime(part["time"], utc=True)).asi8
+        # pandas 2 takes the format of the first row, so ISO8601 keeps rows of other precision from becoming NaT.
+        times = pd.DatetimeIndex(pd.to_datetime(part["time"], utc=True, format="ISO8601")).asi8
         series = pd.Series(values.to_numpy(dtype=float), index=times).dropna()
         if series.empty:
             continue

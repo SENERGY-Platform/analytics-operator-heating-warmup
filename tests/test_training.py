@@ -23,7 +23,7 @@ import pandas as pd
 
 from algo.heating import HeatingCurve, parse_off_window
 from algo.model import WarmupModel, warmup_hours
-from algo.training import STEP_H, STEP_NS, Grid, build_grid, find_episodes, fit_episodes, fit_zone, fit_zones
+from algo.training import STEP_H, STEP_NS, Grid, _device_series, build_grid, find_episodes, fit_episodes, fit_zone, fit_zones
 from tests.simulation import START, FakeDataset, UnreadableDataset, simulate, simulate_curve
 
 A, B = 4.0, 0.15
@@ -438,6 +438,16 @@ class TestGrid(unittest.TestCase):
     def test_values_at_or_below_absolute_zero_are_missing(self):
         g = build_grid([self.frame([0, 10, 20], room=[17, 17, 17], setpoint=[21, 21, 21], outdoor=[1.0, -999.0, 3.0])])
         self.assertEqual(list(g.outdoor), [1.0, 2.0, 3.0])
+
+
+class TestTimeParsing(unittest.TestCase):
+    def test_times_of_mixed_precision_are_all_kept(self):
+        frame = pd.DataFrame({"time": ["2026-12-01T10:00:00Z", "2026-12-01T10:00:01.123Z", "2026-12-01T10:00:02Z"],
+                              "room_temperature": [17.0, 18.0, 19.0]})
+        [(times, values)] = _device_series(frame, "room_temperature")
+        self.assertEqual(len(times), 3)
+        self.assertEqual(list(values), [17.0, 18.0, 19.0])
+        self.assertEqual(int(times[1] - times[0]), 1_123_000_000)
 
 
 if __name__ == "__main__":
