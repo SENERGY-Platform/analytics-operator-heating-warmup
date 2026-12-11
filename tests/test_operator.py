@@ -677,6 +677,15 @@ class TestRetraining(unittest.TestCase):
         self.assertAlmostEqual(model.get("z").a0, 4.0, delta=0.4)
         self.assertIs(model.get("y"), old_y)
         self.assertIsNone(model.get("gone"))
+        self.assertEqual(model.devices, {"z": frozenset({"d1"}), "y": frozenset({"d2"})})
+
+        # The plan lost its first zone: the bath is now "z" and keeps the model of its thermostat.
+        op.config = CustomConfig({"zones": json.dumps([{"key": "z", "devices": ["d2"]}])})
+        op.set_zones(parse_zones(op.config.zones))
+        living2, _ = simulate(4.0, 0.15, days=5, outdoor=outdoor_by_day, device="d7")
+        with training_without_ray([FakeDataset(pd.concat([living2, bath], ignore_index=True)), FakeDataset(weather)]):
+            self.assertIsNone(op.train(FakePyFuncModel(model), None))
+        self.assertIs(model.get("z", ["d2"]), old_y)
 
         # No zone with a new fit: nothing new to register.
         with training_without_ray([FakeDataset(bath), FakeDataset(weather)]):

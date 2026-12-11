@@ -116,6 +116,24 @@ class TestModel(unittest.TestCase):
         self.assertEqual(model.trained_until, 9)
         self.assertIsNone(model.get("zone:1"))
 
+    def test_a_zone_finds_its_model_by_its_thermostats(self):
+        salon, bath = WarmupModel(4, 0.15, 7, 0.2), WarmupModel(2, 0.1, 5, 0.2)
+        model = pickle.loads(pickle.dumps(ZonesModel(
+            {"zone:0": salon, "zone:1": bath}, devices={"zone:0": ["d1", "d2"], "zone:1": ["d3"]})))
+        # The first zone was deleted, the bath moved up.
+        self.assertIs(type(model.get("zone:0", ["d3"])), WarmupModel)
+        self.assertEqual(model.get("zone:0", ["d3"]).a0, 2.0)
+        # Most shared thermostats win, the own key on a tie.
+        self.assertEqual(model.get("zone:1", ["d1", "d2", "d3"]).a0, 4.0)
+        self.assertEqual(model.get("zone:1", ["d1", "d3"]).a0, 2.0)
+        self.assertIsNone(model.get("zone:0", ["d9"]))
+        self.assertEqual(model.get("zone:0").a0, 4.0)
+
+    def test_a_model_without_thermostats_is_found_by_key(self):
+        model = pickle.loads(OLD_MODEL)
+        self.assertIsNone(model.devices)
+        self.assertEqual(model.get("zone:0", ["d9"]).a0, 4.0)
+
     def test_a_model_registered_before_dead_time_loads(self):
         model = pickle.loads(OLD_MODEL)
         zone = model.get("zone:0")

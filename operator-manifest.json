@@ -101,6 +101,10 @@
       "type": "string"
     },
     {
+      "name": "model_key",
+      "type": "string"
+    },
+    {
       "name": "lat",
       "type": "float"
     },

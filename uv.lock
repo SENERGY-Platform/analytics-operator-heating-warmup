@@ -19,7 +19,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = "==1.26.4" },
-    { name = "operator-lib", git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.16.0" },
+    { name = "operator-lib", git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.19.0" },
     { name = "pandas", specifier = ">=2.2.3,<3" },
 ]
 
@@ -534,8 +534,8 @@ wheels = [
 
 [[package]]
 name = "operator-lib"
-version = "1.16.0"
-source = { git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.16.0#eb8b0056fc3ae92b115e47c119e146518b69c353" }
+version = "1.19.0"
+source = { git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.19.0#1a2c10e57384f463b1c9e00a755e4494f48cd1eb" }
 dependencies = [
     { name = "concurrency-watchdog" },
     { name = "confluent-kafka" },

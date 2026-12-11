@@ -110,13 +110,33 @@ class WarmupModel:
 class ZonesModel(mlflow.pyfunc.PythonModel):
     """The models of all zones of one operator, registered in MLflow as one model; a zone without one is absent."""
 
-    def __init__(self, zones: typing.Dict[str, WarmupModel], trained_until: typing.Optional[int] = None):
+    def __init__(self, zones: typing.Dict[str, WarmupModel], trained_until: typing.Optional[int] = None,
+                 devices: typing.Optional[typing.Dict[str, typing.Iterable[str]]] = None):
         self.zones = dict(zones)
         # Wall clock of the training, UTC nanoseconds.
         self.trained_until = None if trained_until is None else int(trained_until)
+        # Thermostats each model was trained on; None in a model registered before they were kept.
+        self.devices = None if devices is None else {k: frozenset(devices.get(k, ())) for k in self.zones}
 
-    def get(self, key: str) -> typing.Optional[WarmupModel]:
-        return self.zones.get(key)
+    def __setstate__(self, state):
+        state = dict(state)
+        state.setdefault("devices", None)
+        self.__dict__.update(state)
+
+    def get(self, key: str, devices: typing.Optional[typing.Iterable[str]] = None) -> typing.Optional[WarmupModel]:
+        """
+        The model of a zone. Zone keys are positions in the plan and shift when a zone is deleted, so with `devices`
+        the model trained on most of these thermostats is taken, the one under `key` on a tie.
+        """
+        if devices is None or self.devices is None:
+            return self.zones.get(key)
+        wanted = frozenset(devices)
+        best, best_shared = None, 0
+        for k in sorted(self.zones, key=lambda k: (k != key, k)):
+            shared = len(wanted & self.devices[k])
+            if shared > best_shared:
+                best, best_shared = k, shared
+        return None if best is None else self.zones[best]
 
     def predict(self, context, model_input, params=None):
         """Warm-up hours (None if unreachable or the zone has no model) for rows of zone, start, target and outdoor."""

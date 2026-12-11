@@ -85,6 +85,8 @@ def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 class CustomConfig(Config):
     # Redeclared so the manifest lists it, with the library's default.
     logger_level: str = "warning"
+    # Redeclared likewise: keeps the model under owner, smart service instance and this key instead of the pipeline.
+    model_key: str = ""
 
     lat: float = ""
     long: float = ""
@@ -314,12 +316,13 @@ class Operator(MLOperator):
                 merged[zone.key] = fitted
                 metrics.update({f"{name}.a0": fitted.a0, f"{name}.a1": fitted.a1, f"{name}.b": fitted.b,
                                 f"{name}.dead_minutes": fitted.dead_minutes, f"{name}.residual": fitted.residual})
-            elif previous is not None and previous.get(zone.key) is not None:
-                merged[zone.key] = previous.get(zone.key)
+            elif previous is not None and previous.get(zone.key, zone.devices) is not None:
+                merged[zone.key] = previous.get(zone.key, zone.devices)
         if train_logger is not None:
             train_logger.log_metrics(metrics)
         new_fits = any(results.get(z.key, (None, 0))[0] is not None for z in self.zones)
-        trained = ZonesModel(merged, trained_until=to_utc_ns(now)) if new_fits else None
+        trained = (ZonesModel(merged, trained_until=to_utc_ns(now), devices={z.key: z.devices for z in self.zones})
+                   if new_fits else None)
         if history_failed and self._history_retries < HISTORY_RETRIES:
             # The day stays untrained, so the history is read again.
             self._history_retries += 1
@@ -485,7 +488,7 @@ class Operator(MLOperator):
         results = []
         for zone in self.zones:
             self._track_setpoint(zone, at, zone.key == own_zone)
-            payload = self._payload(zone, None if models is None else models.get(zone.key), self.now)
+            payload = self._payload(zone, None if models is None else models.get(zone.key, zone.devices), self.now)
             passed = self.throttles[zone.key](payload, self.now)
             if passed is not None:
                 results.append(passed)
