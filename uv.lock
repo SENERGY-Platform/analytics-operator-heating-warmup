@@ -19,7 +19,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = "==1.26.4" },
-    { name = "operator-lib", git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.19.0" },
+    { name = "operator-lib", git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.20.0" },
     { name = "pandas", specifier = ">=2.2.3,<3" },
 ]
 
@@ -534,8 +534,8 @@ wheels = [
 
 [[package]]
 name = "operator-lib"
-version = "1.19.0"
-source = { git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.19.0#1a2c10e57384f463b1c9e00a755e4494f48cd1eb" }
+version = "1.20.0"
+source = { git = "https://github.com/SENERGY-Platform/analytics-operator-lib-python?rev=v1.20.0#4427b2e99de20d7f9bfd5a3e8fda1ebe88d7ec99" }
 dependencies = [
     { name = "concurrency-watchdog" },
     { name = "confluent-kafka" },
@@ -891,8 +891,8 @@ wheels = [
 
 [[package]]
 name = "structlog"
-version = "0.3.0"
-source = { git = "https://github.com/SENERGY-Platform/python-structlog.git?rev=0.3.0#3dda24b8a4c185a151a7e87d47900c48da8e5a56" }
+version = "0.4.0"
+source = { git = "https://github.com/SENERGY-Platform/python-structlog.git?rev=0.4.0#8ee28d720e6dbdd13a1d127b26ee289502b8a020" }
 
 [[package]]
 name = "typing-extensions"
